@@ -1,0 +1,2647 @@
+{
+  "project": "INDRA Practice",
+  "document": "INDRA_Dictionnaire_Donnees_SQLite",
+  "version": "1.5",
+  "date": "2026-12-20",
+  "rattachement_specification": "INDRA_Specification_SQLite_Finale_pour_AG_v1.5.json",
+  "source_dataset": {
+    "fichier": "INDRA_Questionnaire_11_modules_consolide_audit_v1.5.json",
+    "sha256": "4e91922f5a763f781204d0fa6a90c698ab4baf28c2ed9ea778e5200ae322775f"
+  },
+  "conventions": {
+    "type": "types SQLite déclarés (INTEGER, TEXT)",
+    "nullable": "true = NULL autorisé ; false = NOT NULL",
+    "source_paths": "chemins JSON source ; $ = racine du consolidé",
+    "valeurs_statuts": "Les valeurs de statut ne sont pas contraintes par CHECK (sauf tables techniques) afin de conserver les libellés source."
+  },
+  "nombre_tables": 19,
+  "tables": [
+    {
+      "table": "dataset_version",
+      "description": "En-tête d'une version importée du questionnaire consolidé. Une version n'écrase jamais une version antérieure.",
+      "source_paths": [
+        "$ (racine du JSON consolidé)"
+      ],
+      "cle_primaire": [
+        "dataset_version_id"
+      ],
+      "contraintes_uniques": [
+        [
+          "dataset_id",
+          "version"
+        ]
+      ],
+      "cles_etrangeres": [],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "PRIMARY KEY AUTOINCREMENT"
+          ],
+          "description": "Clé technique de la version importée (autoincrement)."
+        },
+        {
+          "position": 2,
+          "colonne": "project",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Nom de projet déclaré à la racine (project)."
+        },
+        {
+          "position": 3,
+          "colonne": "dataset_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Identifiant logique du dataset (dataset_id du JSON)."
+        },
+        {
+          "position": 4,
+          "colonne": "version",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Version source, par exemple 1.5-audit."
+        },
+        {
+          "position": 5,
+          "colonne": "language",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Langue déclarée du dataset (language)."
+        },
+        {
+          "position": 6,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Statut documentaire déclaré dans le JSON (status), distinct de sqlite_ready."
+        },
+        {
+          "position": 7,
+          "colonne": "audit_date",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Date d'audit déclarée (audit_date, format ISO)."
+        },
+        {
+          "position": 8,
+          "colonne": "supersedes",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Fichier/version remplacé, tel que déclaré (supersedes)."
+        },
+        {
+          "position": 9,
+          "colonne": "questionnaire_order_locked",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (questionnaire_order_locked IN (0, 1))"
+          ],
+          "description": "Verrou d'ordre du questionnaire : 1 = ordre verrouillé, 0 = non."
+        },
+        {
+          "position": 10,
+          "colonne": "sqlite_ready",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "DEFAULT 0",
+            "CHECK (sqlite_ready IN (0, 1))"
+          ],
+          "description": "Drapeau de disponibilité SQLite issu de import_readiness.sqlite_ready ; 0 dans la livraison v1.5."
+        },
+        {
+          "position": 11,
+          "colonne": "policy_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(policy_json))"
+          ],
+          "description": "Objet policy complet, conservé en JSON validé."
+        },
+        {
+          "position": 12,
+          "colonne": "import_readiness_reason",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Motif déclaré dans import_readiness.reason."
+        },
+        {
+          "position": 13,
+          "colonne": "source_file",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Nom du fichier JSON importé."
+        },
+        {
+          "position": 14,
+          "colonne": "source_sha256",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (length(source_sha256) = 64)"
+          ],
+          "description": "Empreinte SHA-256 du fichier source (64 caractères hexadécimaux)."
+        },
+        {
+          "position": 15,
+          "colonne": "source_taille_octets",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (source_taille_octets > 0)"
+          ],
+          "description": "Taille du fichier source en octets."
+        },
+        {
+          "position": 16,
+          "colonne": "imported_at",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))"
+          ],
+          "description": "Horodatage UTC de l'import, généré par SQLite."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 1
+    },
+    {
+      "table": "source_document",
+      "description": "Documents sources déclarés dans source_documents[], dans leur ordre.",
+      "source_paths": [
+        "$.source_documents[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "document_order"
+      ],
+      "contraintes_uniques": [
+        [
+          "dataset_version_id",
+          "name"
+        ]
+      ],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id"
+          ],
+          "ref_table": "dataset_version",
+          "ref_columns": [
+            "dataset_version_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "dataset_version",
+            "colonnes": [
+              "dataset_version_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "document_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (document_order >= 1)"
+          ],
+          "description": "Ordre du document dans le tableau source."
+        },
+        {
+          "position": 3,
+          "colonne": "name",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Nom exact du document source."
+        },
+        {
+          "position": 4,
+          "colonne": "priority",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Rôle/priorité déclaré du document."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 3
+    },
+    {
+      "table": "module",
+      "description": "Les 11 modules du questionnaire, avec ordre et statut de version.",
+      "source_paths": [
+        "$.modules[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id"
+      ],
+      "contraintes_uniques": [
+        [
+          "dataset_version_id",
+          "module_number"
+        ],
+        [
+          "dataset_version_id",
+          "module_order"
+        ]
+      ],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id"
+          ],
+          "ref_table": "dataset_version",
+          "ref_columns": [
+            "dataset_version_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "dataset_version",
+            "colonnes": [
+              "dataset_version_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Identifiant module source (M01..M11)."
+        },
+        {
+          "position": 3,
+          "colonne": "module_number",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (module_number BETWEEN 1 AND 11)"
+          ],
+          "description": "Numéro de module source."
+        },
+        {
+          "position": 4,
+          "colonne": "module_title",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Titre du module (module_title)."
+        },
+        {
+          "position": 5,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Statut de version/délivrable du module (module.status)."
+        },
+        {
+          "position": 6,
+          "colonne": "module_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (module_order >= 1)"
+          ],
+          "description": "Ordre de présentation dans modules[]."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 11
+    },
+    {
+      "table": "module_metadata",
+      "description": "Métadonnées de contenu variables selon les modules (M01, M06, M08). Une ligne par module ; les colonnes absentes restent NULL.",
+      "source_paths": [
+        "$.modules[].content.* (champs hors items/topics et hors patchs)"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "ref_table": "module",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "content_version",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.version lorsqu'il est présent."
+        },
+        {
+          "position": 4,
+          "colonne": "content_language",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.language lorsqu'il est présent."
+        },
+        {
+          "position": 5,
+          "colonne": "content_module_json",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (content_module_json IS NULL OR json_valid(content_module_json))"
+          ],
+          "description": "content.module conservé en JSON validé (M01 : objet id/title/questionnaire_order_locked)."
+        },
+        {
+          "position": 6,
+          "colonne": "project",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.project (M01)."
+        },
+        {
+          "position": 7,
+          "colonne": "dataset_id",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.dataset_id (M01)."
+        },
+        {
+          "position": 8,
+          "colonne": "source_priority",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.source_priority (M01)."
+        },
+        {
+          "position": 9,
+          "colonne": "questionnaire_source",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.questionnaire_source (M01)."
+        },
+        {
+          "position": 10,
+          "colonne": "source_references_json",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (source_references_json IS NULL OR json_valid(source_references_json))"
+          ],
+          "description": "content.source_references conservé en JSON validé (M01)."
+        },
+        {
+          "position": 11,
+          "colonne": "content_policy_json",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (content_policy_json IS NULL OR json_valid(content_policy_json))"
+          ],
+          "description": "content.content_policy conservé en JSON validé (M01)."
+        },
+        {
+          "position": 12,
+          "colonne": "overall_gaps_json",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (overall_gaps_json IS NULL OR json_valid(overall_gaps_json))"
+          ],
+          "description": "content.overall_gaps conservé en JSON validé (M01)."
+        },
+        {
+          "position": 13,
+          "colonne": "validation_note",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "content.validation_note (M08)."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 11
+    },
+    {
+      "table": "entry",
+      "description": "Table unifiée des 132 entrées : 13 thèmes M01 et 119 items M02-M11. Les champs non applicables à un module restent NULL.",
+      "source_paths": [
+        "$.modules[].content.topics[] (M01)",
+        "$.modules[].content.items[] (M02-M11)"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id"
+      ],
+      "contraintes_uniques": [
+        [
+          "dataset_version_id",
+          "module_id",
+          "entry_order"
+        ]
+      ],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "ref_table": "module",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Identifiant source id/name de l'entrée."
+        },
+        {
+          "position": 4,
+          "colonne": "entry_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (entry_order >= 1)"
+          ],
+          "description": "Ordre de l'entrée dans son module (1..n)."
+        },
+        {
+          "position": 5,
+          "colonne": "entry_kind",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (entry_kind IN ('topic', 'item'))"
+          ],
+          "description": "Type de conteneur source : topic (M01) ou item (M02-M11)."
+        },
+        {
+          "position": 6,
+          "colonne": "title",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Titre de l'entrée : topic.name (M01) ou item.title (M02-M11)."
+        },
+        {
+          "position": 7,
+          "colonne": "definition",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.definition (M02, M03)."
+        },
+        {
+          "position": 8,
+          "colonne": "documented_use",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.documented_use (M02, M03)."
+        },
+        {
+          "position": 9,
+          "colonne": "explanation",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.explanation (M04-M11)."
+        },
+        {
+          "position": 10,
+          "colonne": "limitations",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.limitations (M02, M03)."
+        },
+        {
+          "position": 11,
+          "colonne": "tip",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.tip (M02, M03)."
+        },
+        {
+          "position": 12,
+          "colonne": "astuce",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.astuce (M04-M11)."
+        },
+        {
+          "position": 13,
+          "colonne": "help",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.help (M02-M11)."
+        },
+        {
+          "position": 14,
+          "colonne": "practical_task",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.practical_task (M04-M11)."
+        },
+        {
+          "position": 15,
+          "colonne": "task",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.task (M03)."
+        },
+        {
+          "position": 16,
+          "colonne": "source",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.source (M02-M11)."
+        },
+        {
+          "position": 17,
+          "colonne": "source_status",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.source_status (M02, M03)."
+        },
+        {
+          "position": 18,
+          "colonne": "documentation_status",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "topic.documentation_status (M01)."
+        },
+        {
+          "position": 19,
+          "colonne": "procedure_status",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "topic.procedure_status (M01)."
+        },
+        {
+          "position": 20,
+          "colonne": "documentary_status_v1_1",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.documentary_status_v1_1 (M04, M10, M11), NULL si absent."
+        },
+        {
+          "position": 21,
+          "colonne": "documentary_note_v1_1",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.documentary_note_v1_1 (M04, M10, M11), NULL si absent."
+        },
+        {
+          "position": 22,
+          "colonne": "documentation_status_v1_2",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "item.documentation_status_v1_2 (M06), NULL si absent."
+        },
+        {
+          "position": 23,
+          "colonne": "notes",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "topic.notes (M01), NULL si absent."
+        }
+      ],
+      "index": [
+        {
+          "name": "idx_entry_module_order",
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_order"
+          ],
+          "description": "Accélère la restitution ordonnée par module."
+        }
+      ],
+      "population_v1_5_attendue": 132
+    },
+    {
+      "table": "entry_manual_page",
+      "description": "Pages manuelles déclarées dans topic.manual_pages[] (M01).",
+      "source_paths": [
+        "$.modules[].content.topics[].manual_pages[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "page_order"
+      ],
+      "contraintes_uniques": [
+        [
+          "dataset_version_id",
+          "module_id",
+          "entry_id",
+          "page_number"
+        ]
+      ],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Entrée propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "page_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (page_order >= 1)"
+          ],
+          "description": "Ordre dans manual_pages[]."
+        },
+        {
+          "position": 5,
+          "colonne": "page_number",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (page_number >= 0)"
+          ],
+          "description": "Numéro de page déclaré."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 12
+    },
+    {
+      "table": "entry_documented_fact",
+      "description": "Faits documentés listés dans topic.documented_facts[] (M01).",
+      "source_paths": [
+        "$.modules[].content.topics[].documented_facts[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "fact_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Entrée propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "fact_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (fact_order >= 1)"
+          ],
+          "description": "Ordre dans documented_facts[]."
+        },
+        {
+          "position": 5,
+          "colonne": "fact_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Texte du fait documenté."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 28
+    },
+    {
+      "table": "entry_missing_information",
+      "description": "Informations manquantes listées dans topic.missing_information[] (M01).",
+      "source_paths": [
+        "$.modules[].content.topics[].missing_information[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "info_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Entrée propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "info_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (info_order >= 1)"
+          ],
+          "description": "Ordre dans missing_information[]."
+        },
+        {
+          "position": 5,
+          "colonne": "info_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Texte de l'information manquante."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 21
+    },
+    {
+      "table": "entry_visual_asset",
+      "description": "Ressources visuelles déclarées dans topic.visual_assets[] (M01).",
+      "source_paths": [
+        "$.modules[].content.topics[].visual_assets[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "asset_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Entrée propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "asset_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (asset_order >= 1)"
+          ],
+          "description": "Ordre dans visual_assets[]."
+        },
+        {
+          "position": 5,
+          "colonne": "asset_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Description de la ressource visuelle."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 13
+    },
+    {
+      "table": "entry_procedure_step",
+      "description": "Étapes de item.procedure[] (M03) dans leur ordre.",
+      "source_paths": [
+        "$.modules[].content.items[].procedure[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "step_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Entrée propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "step_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (step_order >= 1)"
+          ],
+          "description": "Ordre de l'étape dans procedure[]."
+        },
+        {
+          "position": 5,
+          "colonne": "step_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Texte de l'étape de procédure."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 19
+    },
+    {
+      "table": "item_question",
+      "description": "Question structurée item.question{} pour M02-M11 : exactement une question par item.",
+      "source_paths": [
+        "$.modules[].content.items[].question"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Entrée propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "question_type",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "question.type (short_answer observé)."
+        },
+        {
+          "position": 5,
+          "colonne": "prompt",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "question.prompt."
+        },
+        {
+          "position": 6,
+          "colonne": "expected_answer",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "question.expected_answer."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 119
+    },
+    {
+      "table": "auto_assessment_question",
+      "description": "Questions d'auto-évaluation QCM de M01 (auto_assessment_questions[]), distinctes de item.question.",
+      "source_paths": [
+        "$.modules[].content.topics[].auto_assessment_questions[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "question_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "ref_table": "entry",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire (M01 observé)."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "entry",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Thème propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "question_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (question_order >= 1)"
+          ],
+          "description": "Ordre de la question dans le thème."
+        },
+        {
+          "position": 5,
+          "colonne": "question_type",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Type de question (qcm observé)."
+        },
+        {
+          "position": 6,
+          "colonne": "question_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Texte de la question (question)."
+        },
+        {
+          "position": 7,
+          "colonne": "correct_answer",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Réponse correcte déclarée."
+        },
+        {
+          "position": 8,
+          "colonne": "explanation",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Explication associée."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 15
+    },
+    {
+      "table": "auto_assessment_choice",
+      "description": "Choix des QCM M01 dans l'ordre de choices[].",
+      "source_paths": [
+        "$.modules[].content.topics[].auto_assessment_questions[].choices[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "entry_id",
+        "question_order",
+        "choice_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id",
+            "question_order"
+          ],
+          "ref_table": "auto_assessment_question",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "entry_id",
+            "question_order"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "auto_assessment_question",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id",
+              "question_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "auto_assessment_question",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id",
+              "question_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "entry_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "auto_assessment_question",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id",
+              "question_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Thème propriétaire."
+        },
+        {
+          "position": 4,
+          "colonne": "question_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "auto_assessment_question",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "entry_id",
+              "question_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Question QCM propriétaire."
+        },
+        {
+          "position": 5,
+          "colonne": "choice_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (choice_order >= 1)"
+          ],
+          "description": "Ordre du choix dans choices[]."
+        },
+        {
+          "position": 6,
+          "colonne": "choice_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Texte du choix."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 60
+    },
+    {
+      "table": "documentary_patch",
+      "description": "Enregistrements de patch documentaire par module (documentary_patch_v1_1, v1_2, v1_5). Le JSON brut est conservé pour provenance.",
+      "source_paths": [
+        "$.modules[].content.documentary_patch_v1_1[]",
+        "$.modules[].content.documentary_patch_v1_2",
+        "$.modules[].content.documentary_patch_v1_5"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "patch_key",
+        "patch_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "ref_table": "module",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "patch_key",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Nom exact de la clé source, par exemple documentary_patch_v1_1."
+        },
+        {
+          "position": 4,
+          "colonne": "patch_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (patch_order >= 1)"
+          ],
+          "description": "Ordre dans le tableau ou 1 pour un objet unique."
+        },
+        {
+          "position": 5,
+          "colonne": "record_id",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Champ id de l'enregistrement lorsqu'il existe (M04, M10, M11)."
+        },
+        {
+          "position": 6,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Champ status de l'enregistrement."
+        },
+        {
+          "position": 7,
+          "colonne": "summary",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Champ summary de l'enregistrement."
+        },
+        {
+          "position": 8,
+          "colonne": "patch_source",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Champ source de l'enregistrement."
+        },
+        {
+          "position": 9,
+          "colonne": "note",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Champ note de l'enregistrement."
+        },
+        {
+          "position": 10,
+          "colonne": "raw_record_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(raw_record_json))"
+          ],
+          "description": "Objet source complet conservé en JSON validé."
+        }
+      ],
+      "index": [
+        {
+          "name": "idx_documentary_patch_module",
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "patch_key"
+          ],
+          "description": "Accès aux patchs par module."
+        }
+      ],
+      "population_v1_5_attendue": 26
+    },
+    {
+      "table": "documentary_patch_change",
+      "description": "Éléments de changes[] des patchs documentaires (M06 v1_2 et v1_5 observés).",
+      "source_paths": [
+        "$.modules[].content.documentary_patch_*.changes[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id",
+        "patch_key",
+        "patch_order",
+        "change_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id",
+            "patch_key",
+            "patch_order"
+          ],
+          "ref_table": "documentary_patch",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id",
+            "patch_key",
+            "patch_order"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "documentary_patch",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "patch_key",
+              "patch_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "documentary_patch",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "patch_key",
+              "patch_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "patch_key",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "documentary_patch",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "patch_key",
+              "patch_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Clé source du patch."
+        },
+        {
+          "position": 4,
+          "colonne": "patch_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "documentary_patch",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id",
+              "patch_key",
+              "patch_order"
+            ]
+          },
+          "contraintes": [],
+          "description": "Ordre du patch parent."
+        },
+        {
+          "position": 5,
+          "colonne": "change_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (change_order >= 1)"
+          ],
+          "description": "Ordre dans changes[]."
+        },
+        {
+          "position": 6,
+          "colonne": "change_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Texte du changement."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 6
+    },
+    {
+      "table": "version_control_audit",
+      "description": "Note de contrôle de version par module (version_control_audit{}).",
+      "source_paths": [
+        "$.modules[].content.version_control_audit"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "module_id"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "ref_table": "module",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module propriétaire."
+        },
+        {
+          "position": 3,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "version_control_audit.status."
+        },
+        {
+          "position": 4,
+          "colonne": "note",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "version_control_audit.note."
+        }
+      ],
+      "index": [],
+      "population_v1_5_attendue": 8
+    },
+    {
+      "table": "dataset_finding",
+      "description": "Constats d'audit de audit_findings[], y compris constats historiques v1.4 et corrections v1.5 ; le JSON source est conservé.",
+      "source_paths": [
+        "$.audit_findings[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "finding_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id"
+          ],
+          "ref_table": "dataset_version",
+          "ref_columns": [
+            "dataset_version_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "dataset_version",
+            "colonnes": [
+              "dataset_version_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "finding_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (finding_order >= 1)"
+          ],
+          "description": "Ordre dans audit_findings[]."
+        },
+        {
+          "position": 3,
+          "colonne": "source_identifier",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Identifiant source lu dans id ou finding_id, NULL si aucun."
+        },
+        {
+          "position": 4,
+          "colonne": "identifier_field",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (identifier_field IS NULL OR identifier_field IN ('id', 'finding_id'))"
+          ],
+          "description": "Champ source de l'identifiant : id, finding_id, ou NULL."
+        },
+        {
+          "position": 5,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Module concerné : champ module_id source, sinon préfixe de l'identifiant, sinon NULL (transversal)."
+        },
+        {
+          "position": 6,
+          "colonne": "severity",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "finding.severity."
+        },
+        {
+          "position": 7,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "finding.status."
+        },
+        {
+          "position": 8,
+          "colonne": "finding_text",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "finding.finding."
+        },
+        {
+          "position": 9,
+          "colonne": "treatment_text",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "finding.treatment."
+        },
+        {
+          "position": 10,
+          "colonne": "references_text",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "finding.references lorsqu'il existe."
+        },
+        {
+          "position": 11,
+          "colonne": "finding_source",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "finding.source lorsqu'il existe."
+        },
+        {
+          "position": 12,
+          "colonne": "raw_finding_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(raw_finding_json))"
+          ],
+          "description": "Objet finding complet conservé en JSON validé."
+        }
+      ],
+      "index": [
+        {
+          "name": "idx_dataset_finding_module",
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "description": "Accès aux constats par module."
+        }
+      ],
+      "population_v1_5_attendue": 21
+    },
+    {
+      "table": "correction_log",
+      "description": "Journal structuré des corrections appliquées en v1.5 (correction_log_v1_5[]).",
+      "source_paths": [
+        "$.correction_log_v1_5[]"
+      ],
+      "cle_primaire": [
+        "dataset_version_id",
+        "correction_order"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "ref_table": "module",
+          "ref_columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset propriétaire."
+        },
+        {
+          "position": 2,
+          "colonne": "correction_order",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (correction_order >= 1)"
+          ],
+          "description": "Ordre dans correction_log_v1_5[]."
+        },
+        {
+          "position": 3,
+          "colonne": "module_id",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": {
+            "table": "module",
+            "colonnes": [
+              "dataset_version_id",
+              "module_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Module corrigé."
+        },
+        {
+          "position": 4,
+          "colonne": "item_id",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Identifiant d'item corrigé ; pipe '|' si le journal cite plusieurs items ; NULL pour une correction de module."
+        },
+        {
+          "position": 5,
+          "colonne": "fields_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(fields_json))"
+          ],
+          "description": "Tableau JSON des champs corrigés."
+        },
+        {
+          "position": 6,
+          "colonne": "before_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(before_json))"
+          ],
+          "description": "Valeurs avant correction en JSON validé."
+        },
+        {
+          "position": 7,
+          "colonne": "after_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(after_json))"
+          ],
+          "description": "Valeurs après correction en JSON validé."
+        },
+        {
+          "position": 8,
+          "colonne": "reason",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Raison documentaire de la correction."
+        },
+        {
+          "position": 9,
+          "colonne": "log_source",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Source citée par l'entrée de journal."
+        },
+        {
+          "position": 10,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Statut déclaré (applied_in_v1.5 observé)."
+        },
+        {
+          "position": 11,
+          "colonne": "raw_entry_json",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (json_valid(raw_entry_json))"
+          ],
+          "description": "Entrée de journal complète conservée en JSON validé."
+        }
+      ],
+      "index": [
+        {
+          "name": "idx_correction_log_module",
+          "columns": [
+            "dataset_version_id",
+            "module_id"
+          ],
+          "description": "Accès aux corrections par module."
+        }
+      ],
+      "population_v1_5_attendue": 16
+    },
+    {
+      "table": "import_run",
+      "description": "Journal technique des exécutions d'import (succès, échec ou non-op idempotent), à alimenter par AG.",
+      "source_paths": [
+        "Hors JSON source : table technique d'import"
+      ],
+      "cle_primaire": [
+        "import_run_id"
+      ],
+      "contraintes_uniques": [],
+      "cles_etrangeres": [
+        {
+          "columns": [
+            "dataset_version_id"
+          ],
+          "ref_table": "dataset_version",
+          "ref_columns": [
+            "dataset_version_id"
+          ],
+          "on_delete": "CASCADE"
+        }
+      ],
+      "colonnes": [
+        {
+          "position": 1,
+          "colonne": "import_run_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": true,
+          "cle_etrangere": null,
+          "contraintes": [
+            "PRIMARY KEY AUTOINCREMENT"
+          ],
+          "description": "Clé technique de l'exécution."
+        },
+        {
+          "position": 2,
+          "colonne": "dataset_version_id",
+          "type": "INTEGER",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": {
+            "table": "dataset_version",
+            "colonnes": [
+              "dataset_version_id"
+            ]
+          },
+          "contraintes": [],
+          "description": "Version de dataset concernée."
+        },
+        {
+          "position": 3,
+          "colonne": "source_sha256",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (length(source_sha256) = 64)"
+          ],
+          "description": "Empreinte vérifiée du fichier importé."
+        },
+        {
+          "position": 4,
+          "colonne": "started_at",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Horodatage UTC de début."
+        },
+        {
+          "position": 5,
+          "colonne": "finished_at",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Horodatage UTC de fin."
+        },
+        {
+          "position": 6,
+          "colonne": "status",
+          "type": "TEXT",
+          "nullable": false,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [
+            "CHECK (status IN ('started', 'success', 'failed', 'noop_already_imported'))"
+          ],
+          "description": "Résultat de l'exécution."
+        },
+        {
+          "position": 7,
+          "colonne": "source_entries",
+          "type": "INTEGER",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Nombre d'entrées lues dans le fichier source."
+        },
+        {
+          "position": 8,
+          "colonne": "note",
+          "type": "TEXT",
+          "nullable": true,
+          "cle_primaire": false,
+          "cle_etrangere": null,
+          "contraintes": [],
+          "description": "Note libre sur l'exécution."
+        }
+      ],
+      "index": [
+        {
+          "name": "idx_import_run_dataset",
+          "columns": [
+            "dataset_version_id",
+            "status"
+          ],
+          "description": "Suivi des imports par version et statut."
+        }
+      ],
+      "population_v1_5_attendue": "variable (1 succès au premier import ; 1 noop au second import idempotent)"
+    }
+  ],
+  "regles_de_null": [
+    "Aucune valeur documentaire n'est inventée pour remplir une colonne NULL.",
+    "Les champs non applicables à un module (par exemple explanation pour M02) restent NULL.",
+    "Les champs optionnels de révision ne sont pas ajoutés aux modules qui ne les portent pas."
+  ],
+  "statut": "dictionnaire_coherent_avec_ddl_propose"
+}
